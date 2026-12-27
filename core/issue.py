@@ -16,6 +16,7 @@ from . import browser, parse, report, sources
 from .parse import NotReady
 
 MAX_IPS = 3
+PUBLIC = False       # 仓库是不是公开的，从事件里读
 TAG = "<!-- ip-check:"
 BOT = "github-actions[bot]"
 ICON = {"ok": "✅", "bad": "❌", "pending": "⏳"}
@@ -113,6 +114,9 @@ def to_md(r):
 
 
 def page(ips, bad=()):
+    if PUBLIC:
+        for ip in ips:
+            report.hide_values(ip)
     out = [to_md(report.build(ip)) for ip in ips]
     if bad:
         out.append("没查：" + "；".join(esc(w) for w in bad))
@@ -200,12 +204,17 @@ def on_comment(issue, comment):
         msg = "补上了 %s 的 %s" % (ip, sources.SOURCES[key]["name"])
     api("PATCH", "issues/comments/%d" % old["id"], {"body": page(ips)})
     api("PATCH", "issues/%d" % num, {"title": title(ips)})
+    if PUBLIC and msg.startswith("补上"):      # 整页内容是别人站的，读完就删，不留在公开页面上
+        api("DELETE", "issues/comments/%d" % comment["id"])
+        msg += "，贴的整页已删"
     say("%s：%s。完整结果看[上面](%s)。" % (msg, title(ips), old["html_url"]))
 
 
 def main():
+    global PUBLIC
     with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as f:
         ev = json.load(f)
+    PUBLIC = not (ev.get("repository") or {}).get("private", False)
     if "comment" in ev:
         on_comment(ev["issue"], ev["comment"])
     elif "issue" in ev:

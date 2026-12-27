@@ -76,6 +76,10 @@ LEASE_DOMAINS = ("ipv4.global", "ipxo.com", "ipbroker.com", "ipv4broker.com",
                  "ipaddressbroker.com")
 
 
+# 条款不许转发或公开数据的源。公开仓库的回帖里只写过没过，不写数值，也不存数值
+NO_REPUBLISH = ("ipqs", "scam", "ippure", "ripe", "ipapi_is")
+
+
 class Verdict:
     def __init__(self, home, pure, summary, missing_home=(), missing_pure=(), notes=()):
         self.home, self.pure, self.summary = home, pure, summary
@@ -427,3 +431,19 @@ JUDGES = {"coffee": judge_coffee, "ping0": judge_ping0, "ippure": judge_ippure,
           "ipqs": judge_ipqs, "scam": judge_scam, "ip_api": judge_ip_api,
           "shodan": judge_shodan, "ipapi_is": judge_ipapi_is, "ipok": judge_ipok,
           "ripe": judge_ripe}
+
+
+def judge(key, d, country=None):
+    """判一个源。只存了结论的（见 only_verdict），直接用存下的结论。"""
+    j = d.get("judged")
+    if not isinstance(j, dict):
+        return JUDGES[key](d, country)
+    said = {"bad": ["没过，数值看原站"], "ok": [], "pending": []}
+    return Verdict(said.get(j.get(HOME)), said.get(j.get(PURE)), "", *(
+        ["有字段没读到"] if j.get(s) == "pending" else [] for s in (HOME, PURE)))
+
+
+def only_verdict(key, d, country=None):
+    """去掉数值，只留两边过没过。"""
+    v = judge(key, d, country)
+    return {"judged": {s: v.side(s)[0] for s in (HOME, PURE)}} if v else {}

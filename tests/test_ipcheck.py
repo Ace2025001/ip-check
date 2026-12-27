@@ -410,7 +410,7 @@ class Issue(unittest.TestCase):
             c = {"id": len(self.comments) + 1, "html_url": "u", "user": {"login": issue.BOT}, "body": body["body"]}
             self.comments.append(c)
             return c
-        if "comments/" in path:
+        if method == "PATCH" and "comments/" in path:
             self.comments[int(path.rsplit("/", 1)[1]) - 1]["body"] = body["body"]
 
     def test_flow(self):
@@ -430,6 +430,20 @@ class Issue(unittest.TestCase):
         self.assertEqual(report.load(ip)["sources"]["ip_api"]["data"]["isp"], "x|@a<b>")
         issue.on_comment({"number": 1}, {"body": "随便聊聊"})
         self.assertIn("认不出", self.comments[-1]["body"])
+
+    def test_public_hides_values(self):
+        ip, issue.PUBLIC = "9.9.9.9", True
+        self.addCleanup(setattr, issue, "PUBLIC", False)
+        issue.on_open({"number": 1, "body": "### 要测的 IP\n\n" + ip})
+        issue.on_comment({"number": 1}, {"id": 77, "body": IPQS.replace(IP, ip)})
+        body = self.comments[0]["body"]
+        self.assertIn(("DELETE", "issues/comments/77", None), self.calls)
+        self.assertIn("**IPQS**：没过，数值看原站", body)
+        self.assertNotIn("80", body.split(issue.TAG)[0])
+        issue.unpack(body)
+        self.assertEqual(report.load(ip)["sources"]["ipqs"]["data"], {"judged": {"home": "bad", "pure": "bad"}})
+        report.hide_values(ip)                               # 再来一遍也不变
+        self.assertEqual(report.load(ip)["sources"]["ipqs"]["data"]["judged"]["pure"], "bad")
 
     def test_bad_input(self):
         issue.on_open({"number": 1, "body": "### 要测的 IP\n\n; rm -rf / 10.0.0.1"})

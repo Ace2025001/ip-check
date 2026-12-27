@@ -118,6 +118,17 @@ def restore(ip, rec):
     _write(_path(ip), {"ip": ip, "sources": got})
 
 
+def hide_values(ip):
+    """条款不许公开数据的源，只留过没过。放进公开回帖之前用。"""
+    rec = load(ip)
+    country = ((rec["sources"].get("ip_api") or {}).get("data") or {}).get("countryCode")
+    for key in rules.NO_REPUBLISH:
+        got = rec["sources"].get(key) or {}
+        if got.get("data"):
+            got["data"] = rules.only_verdict(key, got["data"], country)
+    _write(_path(ip), rec)
+
+
 def saved():
     """查过的 IP，最近的在前。"""
     try:
@@ -240,7 +251,7 @@ def build(ip):
     rows, tally = [], {"home": [0, 0, 0], "pure": [0, 0, 0]}
     for key in ORDER:
         src, got = sources.SOURCES[key], rec["sources"].get(key) or {}
-        v = rules.JUDGES[key](got["data"], country) if got.get("data") else None
+        v = rules.judge(key, got["data"], country) if got.get("data") else None
         row = {"key": key, "name": src["name"], "how": "auto" if key in auto else "paste", "url": sources.page(key, ip),
                "why": src.get("why", ""), "tip": src.get("tip", ""), "summary": v.summary if v else "",
                "notes": v.notes if v else [], "at": got.get("at"), "error": got.get("error"),
