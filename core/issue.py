@@ -75,8 +75,9 @@ def _pending(x):
     if x["at"]:
         lack = [z for s in ("home", "pure") if x[s] and x[s]["status"] == "pending" for z in x[s]["reasons"]]
         return "- %s：%s" % (link, esc("；".join(dict.fromkeys(lack))))
-    if x["key"] in ("ping0", "ipqs"):
-        why = {"ping0": "要真人验证，得你打开", "ipqs": "每天限次，得你打开"}[x["key"]]
+    if x["key"] in ("ping0", "ipqs", "ippure"):
+        why = {"ping0": "要真人验证，得你打开", "ipqs": "每天限次，得你打开",
+               "ippure": "GitHub 上打开不出结果，得你打开"}[x["key"]]
         return "- %s：%s。%s" % (link, why, x["tip"])
     return "- %s：%s" % (link, esc(x["error"] or "还没查"))
 
@@ -159,7 +160,7 @@ def on_open(issue):
     num = issue["number"]
     cid = api("POST", "issues/%d/comments" % num, {"body": "正在查，一两分钟后结果会出现在这里。"})["id"]
     try:
-        ips, bad = pick(str(issue["body"]).split("\n", 1)[1])
+        ips, bad = pick(str(issue["body"]).split("\n", 1)[1].split("\n---")[0])
         run(ips)
         body = page(ips, bad)
     except NotReady as e:

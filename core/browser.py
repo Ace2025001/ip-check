@@ -16,7 +16,7 @@ import urllib.request
 from . import parse, sources
 from .parse import NotReady
 
-KEYS = ("coffee", "ippure")      # 核对过规定、允许偶尔打开一次的两站
+KEYS = ("coffee",)      # 核对过规定、实测在 GitHub 上读得到的站。IPPure 试过两次都不出结果，改成手动补
 WAIT = 35                        # 每页最多等几秒
 BLOCKED = re.compile(r"just a moment|verify you are human|checking your browser|attention required|access denied|"
                      r"真人验证|人机验证|安全验证|正在进行安全", re.I)

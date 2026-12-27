@@ -2,7 +2,17 @@
 
 用户给你一个或几个 IP，你给出：家宽分 x/8、纯净分 x/9、每个源不过的原因、一句结论。全程用简体中文，说大白话。
 
-## 1. 自动查
+## 0. 先用 GitHub 测
+
+你能操作这个仓库（用户本人的 GitHub 权限），就不用在自己机器上跑：
+
+1. 新建 issue，正文第一行写 `### 要测的 IP`，空一行，再写 IP（一行一个，最多 3 个）。
+2. 约 1 分钟后，`github-actions[bot]` 的回帖就是结果。
+3. ping0、IPPure、IPQS 待查时，打开网页，把整页可见文字原样发成一条回复，分数自动更新。规矩见第 2 步。
+
+不能操作仓库，或在用户电脑上，用下面的命令。汇报方式见第 3 步。
+
+## 1. 用命令查
 
 ```
 python3 ipcheck.py 1.2.3.4 5.6.7.8
@@ -29,7 +39,7 @@ python3 ipcheck.py add 1.2.3.4 -             # 从标准输入读
 | IPPure | `https://ippure.com/?ip={IP}` | 你或用户 | 等系数出现，约 6 秒 |
 | ping0 | `https://ping0.cc/ip/{IP}` | 用户 | 有真人验证。先点“大模型检测”旁边的“点击检测” |
 | IPQS | `https://www.ipqualityscore.com/free-ip-lookup-proxy-vpn-test/lookup/{IP}` | 你或用户 | 每天限次，用完就“待查” |
-| Scamalytics | `https://scamalytics.com/ip/{IP}` | 用户 | 条款禁止程序抓取，你别用工具去开 |
+| Scamalytics | `https://scamalytics.com/ip/{IP}` | 用户 | 条款禁止程序抓取，你别用工具去开。设了环境变量 `SCAMALYTICS_USER`、`SCAMALYTICS_KEY` 就走官方接口自动查 |
 
 规矩：
 
@@ -68,6 +78,7 @@ bash <(curl -sL https://IP.Check.Place) -p -n -x 代理地址  # 经代理
 
 ## 改代码时
 
+- GitHub 上测 IP：`.github/workflows/test-ip.yml` 触发和权限，`core/issue.py` 读表单和写回帖，`core/browser.py` 打开网页。表单内容不要拼进命令。
 - `core/rules.py` 判定和门槛，`core/parse.py` 读网页和接口，`core/sources.py` 网址和查询方式，`web/index.html` 界面。
 - 网站改版导致认不出：只改 `parse.py`，在 `tests` 里加一条编的样例，跑 `python3 -m unittest discover tests`。
 - 真实 IP、密钥、代理地址都不进仓库。
