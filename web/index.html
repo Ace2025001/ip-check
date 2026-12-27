@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IP 多源检测</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232057c4'/%3E%3Cpath d='M9 17l5 5 10-12' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f3,#161715);--card:light-dark(#fff,#20211f);--in:light-dark(#f0f1ec,#191a18);--ink:light-dark(#1b1c1a,#ecece8);--sub:light-dark(#62645f,#a3a59f);--line:light-dark(#e6e7e2,#33352f);--ok:light-dark(#157a43,#6bd397);--okb:light-dark(#e3f4e9,#1b3827);--bad:light-dark(#b3261e,#ff9a90);--badb:light-dark(#fce8e6,#442220);--wa:light-dark(#8a5a00,#e9bd5e);--wab:light-dark(#fcf2d9,#3a2f14);--act:light-dark(#2057c4,#8fb4ff);--actb:light-dark(#e6edfc,#1e2c4a);--btn:light-dark(#2057c4,#2f62c9);--nb:light-dark(#e7e8e3,#34362f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:10px 16px 60px}
+nav{display:flex;gap:4px;align-items:center;min-height:48px}nav b{font-size:17px}nav small{color:var(--sub);margin:3px auto 0 8px}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;min-height:38px;padding:0 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+button:hover,.btn:hover{background:var(--in)}button:disabled{opacity:.55;cursor:default}
+.pri{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:600}.pri:hover{background:var(--btn);filter:brightness(1.08)}
+.txt{border:0;background:none;color:var(--act);padding:0 8px}
+.sm{font-size:13px;color:var(--sub)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:12px;overflow:hidden}
+.pad{padding:14px 18px}
+.ask{display:flex;gap:10px;align-items:stretch}
+textarea,input{font:15px/1.5 Consolas,ui-monospace,Menlo,monospace;color:var(--ink);background:var(--in);border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
+textarea{resize:vertical}#ips{min-height:46px;height:46px}
+.ask .pri{padding:0 26px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.chip{min-height:30px;padding:0 10px;font:13px Consolas,ui-monospace,Menlo,monospace;border-radius:99px}
+.msg{margin-top:10px;padding:9px 12px;border-radius:10px;background:var(--wab);color:var(--wa);font-size:14px;white-space:pre-line}.msg.good{background:var(--okb);color:var(--ok)}.msg.err{background:var(--badb);color:var(--bad)}
+.head{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.head h2{font:600 21px/1.3 Consolas,ui-monospace,Menlo,monospace;margin:0}.head .who{flex-basis:100%}
+.head .right{margin-left:auto;display:flex}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.sc{background:var(--in);border-radius:12px;padding:10px 14px}.sc strong{font-size:27px;line-height:1.2;font-variant-numeric:tabular-nums}.sc strong small{font-size:17px;color:var(--sub);font-weight:500}
+.bar{display:flex;height:7px;border-radius:9px;overflow:hidden;margin-top:7px;gap:2px}.bar i{flex:1;background:var(--nb)}.bar .ok{background:var(--ok)}.bar .bad{background:var(--bad)}
+.con{margin:0;font-weight:600}
+.row{display:grid;grid-template-columns:104px 156px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:9px 18px;border-top:1px solid var(--line)}
+.row .nm{font-weight:600}.tags{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tag{font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap;text-align:center;background:var(--nb);color:var(--sub)}.tag.ok{color:var(--ok);background:var(--okb)}.tag.bad{color:var(--bad);background:var(--badb)}
+.why{font-size:14px;overflow-wrap:anywhere}.why .bad{color:var(--bad)}.why .wa{color:var(--wa)}
+.act{display:flex;gap:6px;justify-self:end}.act .btn,.act button{min-height:34px;padding:0 11px;font-size:14px}
+.todo{background:var(--actb)}.todo .btn{background:var(--card)}
+.steps{margin:4px 0 10px;padding-left:20px}
+.spin{width:13px;height:13px;border:2px solid var(--line);border-top-color:var(--act);border-radius:50%;display:inline-block;animation:s .8s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes s{to{transform:rotate(1turn)}}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);width:min(560px,calc(100vw - 24px));padding:18px 20px;max-height:86vh}dialog::backdrop{background:#0008}
+dialog h3{margin:0 0 10px;font-size:18px}dialog h4{margin:16px 0 4px;font-size:15px}dialog p,dialog ul{margin:4px 0}dialog ul{padding-left:20px}
+.end{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.empty{text-align:center;padding:34px 18px;color:var(--sub)}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}[hidden]{display:none!important}
+@media(max-width:680px){main{padding-inline:10px}.pad{padding:12px}.ask{flex-direction:column}.ask .pri{min-height:44px}.row{grid-template-columns:minmax(0,1fr) auto;padding:10px 12px}.row .tags{justify-self:end;display:flex}.row .why{grid-column:1/-1}.row .act{grid-column:1/-1;justify-self:start}.sc{padding:9px 11px}.sc strong{font-size:23px}.head h2{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+</style></head><body><main>
+<nav><b>IP 多源检测</b><small id="ver"></small><button class="txt" id="bSet">设置</button><button class="txt" id="bHelp">帮助</button></nav>
+<section class="card pad">
+  <form class="ask" id="form"><textarea id="ips" rows="1" spellcheck="false" autocapitalize="off" aria-label="要查的 IP" placeholder="填 IP，多个用空格或换行隔开，例如 8.8.8.8"></textarea><button class="pri" id="go">检测</button></form>
+  <div class="chips" id="recent" hidden></div>
+  <div class="msg" id="msg" role="status" hidden></div>
+</section>
+<section class="card pad todo" id="todo" hidden></section>
+<div id="out"><section class="card empty" id="empty">填一个 IP，点“检测”。<br>10 个源里 5 个自动查，另外 5 个点开网页，复制回来就行。</section></div>
+</main>
+
+<dialog id="dSet" aria-labelledby="hSet"><h3 id="hSet">设置</h3>
+  <h4>ipapi.is 密钥</h4>
+  <p class="sm">不填的话 ipapi.is 这个源会一直“待查”。在 <a class="lnk" href="https://ipapi.is/" target="_blank" rel="noopener noreferrer" style="color:var(--act)">ipapi.is</a> 注册免费账号就有，每天能查 1000 次。密钥只存在这台电脑的工具文件夹里，只发给 ipapi.is。</p>
+  <form id="fKey" class="ask" style="margin-top:8px"><input id="key" type="password" autocomplete="off" aria-label="ipapi.is 密钥"><button>保存</button></form>
+  <p class="sm" id="keyState" role="status" style="margin-top:8px"></p>
+  <h4>外观</h4>
+  <div class="chips" id="theme"><button data-v="">跟随系统</button><button data-v="light">浅色</button><button data-v="dark">深色</button></div>
+  <div class="end"><button id="reset">恢复默认</button><button class="pri" data-close>完成</button></div>
+</dialog>
+
+<dialog id="dHelp" aria-labelledby="hHelp"><h3 id="hHelp">帮助</h3>
+  <h4>怎么用</h4><ol class="steps"><li>填 IP，点“检测”，能自动查的先出结果。</li><li>点蓝色框里的网站，打开这个 IP 的结果页。</li><li>在那一页按 Ctrl+A 全选、Ctrl+C 复制。</li><li>回到这里按 Ctrl+V，工具自己认是哪个站、哪个 IP。</li></ol>
+  <h4>分数怎么看</h4><ul><li>家宽分看像不像真家宽，8 个源；纯净分看有没有风险记录，9 个源。</li><li>分子是“过”的源数。“待查”既不算过，也不算不过。</li><li>每个源为什么不过，写在它那一行。</li></ul>
+  <h4>数据去哪了</h4><p>结果存在工具文件夹的 results 里，不上传。查询时，被查的 IP 会发给各个检测站。粘贴的网页只留判定用的字段，整页文字不保存。</p>
+  <h4>常见情况</h4><ul><li>IPQS 提示次数用完：明天再查。</li><li>ping0 要真人验证：自己过一下，再点“大模型检测”旁边的“点击检测”。</li><li>都连不上：检查网络和代理。</li></ul>
+  <div class="end"><button class="pri" data-close>知道了</button></div>
+</dialog>
+
+<dialog id="dPaste" aria-labelledby="hPaste"><h3 id="hPaste">粘贴网页内容</h3><p class="sm">浏览器没让工具直接读剪贴板。在下面按 Ctrl+V（手机长按粘贴）。</p>
+  <textarea id="pasteBox" rows="6" aria-label="网页内容" style="margin-top:8px"></textarea><div class="end"><button data-close>取消</button><button class="pri" id="pasteOk">确定</button></div></dialog>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id),E=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";");
+const S={auto:[],order:[],res:{},busy:{},saved:[]};
+async function api(path,body={}){
+  let r;try{r=await fetch("/api/"+path,{method:"POST",headers:{"Content-Type":"application/json","X-IP-Check":"1"},body:JSON.stringify(body)})}
+  catch{throw Error("工具已经停了。重新打开它的窗口，再刷新这个页面")}
+  let d;try{d=await r.json()}catch{throw Error("工具返回的内容不对，刷新页面再试")}
+  if(!r.ok)throw Error(d.error||"出错了，再试一次");return d}
+let mt;function say(t,k=""){const m=$("msg");clearTimeout(mt);m.hidden=!t;m.textContent=t||"";m.className="msg "+k;if(k=="good")mt=setTimeout(()=>say(""),6000)}
+const W={ok:"过",bad:"不过",pending:"待查"};
+const when=t=>{if(!t)return"";const d=new Date(t),n=new Date();return(d.toDateString()==n.toDateString()?"今天 ":(d.getMonth()+1)+"-"+d.getDate()+" ")+d.toTimeString().slice(0,5)};
+
+function row(r,x){
+  const busy=S.busy[r.ip]?.has(x.key),tag=(k,n)=>x[k]?`<span class="tag ${busy?"":x[k].status}">${n} ${busy?"…":W[x[k].status]}</span>`:"<span></span>";
+  const rs=[...new Set(["home","pure"].flatMap(k=>x[k]?x[k].reasons:[]))];let w="";
+  if(busy)w='<span class="spin"></span>查询中';
+  else{if(rs.length)w+=`<span class="${x.home?.status=="bad"||x.pure?.status=="bad"?"bad":"wa"}">${rs.map(E).join("；")}</span>`;
+    if(x.summary)w+=(w?"<br>":"")+`<span class="sm">${E(x.summary)}</span>`;
+    for(const n of x.notes)w+=`<br><span class="sm">${E(n)}</span>`;
+    if(x.error)w+=(w?"<br>":"")+`<span class="wa">${x.at?"这次没查到，上面是 "+when(x.at)+" 的结果：":""}${E(x.error)}</span>`;
+    if(!w)w=`<span class="sm">${x.how=="paste"?"等你打开网页，复制回来":"还没查"}</span>`}
+  const again=x.key=="ipapi_is"&&!S.key&&!busy?`<button data-set>填密钥</button>`:x.how=="auto"&&!busy&&(x.error||!x.checked)?`<button data-retry="${x.key}" data-ip="${E(r.ip)}">重查</button>`:"";
+  return `<div class="row"><span class="nm">${E(x.name)}</span><span class="tags">${tag("home","家宽")}${tag("pure","纯净")}</span><div class="why">${w}</div><span class="act">${again}<a class="btn" href="${E(x.url)}" target="_blank" rel="noopener noreferrer" aria-label="打开 ${E(x.name)} 上这个 IP 的页面">打开</a></span></div>`}
+
+function score(n,s){const p=s.pending?`<span class="sm">待查 ${s.pending}</span>`:"";
+  return `<div class="sc"><span class="sm">${n}</span><br><strong>${s.ok}<small> / ${s.total}</small></strong> ${p}<div class="bar" aria-hidden="true">${'<i class="ok"></i>'.repeat(s.ok)+'<i class="bad"></i>'.repeat(s.bad)+"<i></i>".repeat(s.pending)}</div></div>`}
+
+function draw(){
+  $("empty").hidden=!!S.order.length;
+  for(const c of [...document.querySelectorAll(".res")])if(!S.order.includes(c.dataset.ip))c.remove();
+  for(const ip of S.order){let c=document.querySelector(`.res[data-ip="${ip}"]`);if(!c){c=document.createElement("section");c.className="card res";c.dataset.ip=ip;$("out").append(c)}
+    const r=S.res[ip],b=S.busy[ip]?.size||0;
+    c.innerHTML=`<div class="pad"><div class="head"><h2>${E(ip)}</h2><span class="right"><button class="txt" data-copy="${E(ip)}">复制结果</button><button class="txt" data-again="${E(ip)}" ${b?"disabled":""}>重新查</button><button class="txt" data-del="${E(ip)}">删除</button></span>${r.who?`<span class="sm who">${E(r.who)}</span>`:""}</div>
+      <div class="scores">${score("家宽分",r.score.home)}${score("纯净分",r.score.pure)}</div>
+      <p class="con">${b?`<span class="spin"></span>正在查，还剩 ${b} 个源`:E(r.conclusion)}</p></div>${r.sources.map(x=>row(r,x)).join("")}`}
+  const left=S.order.map(ip=>[ip,S.res[ip].sources.filter(x=>x.how=="paste"&&!x.at)]).filter(x=>x[1].length),t=$("todo"),n=left.reduce((a,x)=>a+x[1].length,0);
+  t.hidden=!n;if(n)t.innerHTML=`<div class="head"><b>还差 ${n} 页，要你在浏览器里打开</b><span class="right"><button class="pri" id="bPaste">粘贴</button></span></div>
+    <p class="sm" style="margin:2px 0 8px">点开网站，等结果出来，Ctrl+A 全选、Ctrl+C 复制，回到这里按 Ctrl+V。</p>`+
+    left.map(([ip,l])=>`<div class="chips">${S.order.length>1?`<span class="sm" style="min-width:112px">${E(ip)}</span>`:""}${l.map(x=>`<a class="btn" href="${E(x.url)}" target="_blank" rel="noopener noreferrer" title="${E(x.tip)}">${E(x.name)}</a>`).join("")}</div>`).join("")+
+    `<ul class="sm steps" style="margin-top:10px">${[...new Map(left.flatMap(x=>x[1]).map(x=>[x.key,x])).values()].map(x=>`<li>${E(x.name)}：${E(x.tip)}</li>`).join("")}</ul>`;
+  const o=S.saved.filter(x=>!S.order.includes(x)).slice(0,8),c=$("recent");c.hidden=!o.length;
+  c.innerHTML='<span class="sm">查过的</span>'+o.map(x=>`<button class="chip" data-open="${E(x)}">${E(x)}</button>`).join("")}
+
+async function check(ip,keys){
+  const b=S.busy[ip]??=new Set();keys=keys.filter(k=>!b.has(k));keys.forEach(k=>b.add(k));draw();
+  await Promise.all(keys.map(async k=>{try{const r=await api("check",{ip,source:k});S.res[ip]=r}catch(e){say(e.message,"err")}finally{b.delete(k);if(S.res[ip])draw()}}));
+  if(!S.saved.includes(ip))S.saved.unshift(ip);
+  const a=(S.res[ip]?.sources||[]).filter(x=>x.how=="auto"&&x.key!="ipapi_is");
+  if(a.length&&a.every(x=>x.error?.includes("连不上"))&&S.order.every(i=>S.res[i].sources.some(x=>x.error?.includes("连不上"))))say("这台电脑一个站都连不上。检查网络或代理，再点“重新查”。","err")}
+
+$("form").onsubmit=async e=>{e.preventDefault();const t=$("ips").value;if(!t.trim()){say("先填一个 IP");return $("ips").focus()}
+  $("go").disabled=true;say("");try{const d=await api("start",{text:t});if(d.bad.length)say(d.bad.join("\n"));
+    if(d.ips.length){S.order=d.ips.map(r=>r.ip);d.ips.forEach(r=>S.res[r.ip]=r);$("go").disabled=false;await Promise.all(S.order.map(ip=>check(ip,S.auto)))}}
+  catch(x){say(x.message,"err")}finally{$("go").disabled=false}};
+$("ips").addEventListener("keydown",e=>{if(e.key=="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("form").requestSubmit()}});
+
+async function take(text){
+  if(!S.order.length)return say("先填 IP 点“检测”，再粘贴网页内容");
+  try{const d=await api("paste",{text,ips:S.order});S.res[d.result.ip]=d.result;draw();
+    const x=d.result.sources.find(s=>s.key==d.source);say(`已收下 ${d.result.ip} 的 ${d.name}：${["home","pure"].filter(k=>x[k]).map(k=>(k=="home"?"家宽":"纯净")+W[x[k].status]).join("，")}`,"good")}
+  catch(e){say(e.message,"err")}}
+addEventListener("paste",e=>{if(e.target.closest?.("textarea,input"))return;const t=e.clipboardData.getData("text/plain");if(t){e.preventDefault();take(t)}});
+$("ips").addEventListener("paste",e=>{const t=e.clipboardData.getData("text/plain");if(t.length>400&&S.order.length){e.preventDefault();take(t)}});
+$("pasteOk").onclick=()=>{const t=$("pasteBox").value;$("dPaste").close();$("pasteBox").value="";take(t)};
+
+document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+  if("close" in d)return t.closest("dialog").close();if("set" in d)return $("bSet").click();
+  if(t.id=="bPaste"){try{take(await navigator.clipboard.readText())}catch{$("dPaste").showModal();$("pasteBox").focus()}return}
+  if(d.retry)return check(d.ip,[d.retry]);
+  if(d.again)return check(d.again,S.auto);
+  if(d.open){try{const r=await api("start",{text:d.open});r.ips.forEach(x=>{S.res[x.ip]=x;S.order=[x.ip]});$("ips").value=d.open;say("");draw()}catch(x){say(x.message,"err")}return}
+  if(d.del){if(!confirm(`删掉 ${d.del} 在这台电脑上的结果？删了要重新查。`))return;try{S.saved=(await api("remove",{ip:d.del})).saved;S.order=S.order.filter(x=>x!=d.del);delete S.res[d.del];draw();say(`已删掉 ${d.del} 的结果`,"good")}catch(x){say(x.message,"err")}return}
+  if(d.copy){const r=S.res[d.copy],s=r.score,l=[`${r.ip}  ${r.who}`,`家宽 ${s.home.ok}/${s.home.total}，纯净 ${s.pure.ok}/${s.pure.total}`,r.conclusion,...r.sources.map(x=>`${x.name}：${["home","pure"].filter(k=>x[k]).map(k=>(k=="home"?"家宽":"纯净")+W[x[k].status]).join("，")}${[...new Set(["home","pure"].flatMap(k=>x[k]?x[k].reasons:[]))].map(z=>"；"+z).join("")}`)];
+    try{await navigator.clipboard.writeText(l.join("\n"));t.textContent="已复制"}catch{t.textContent="没复制成"}setTimeout(()=>t.textContent="复制结果",1500)}});
+
+const keyMsg=()=>{$("keyState").textContent=S.keyEnv?"现在用的是环境变量里的密钥":S.key?"已填密钥":"还没填密钥";$("key").placeholder=S.key?"已保存，填新的会替换":"把密钥粘贴到这里"};
+$("bSet").onclick=()=>{keyMsg();$("dSet").showModal()};$("bHelp").onclick=()=>$("dHelp").showModal();
+$("fKey").onsubmit=async e=>{e.preventDefault();const v=$("key").value.trim();if(!v){$("keyState").textContent="先把密钥粘贴进来";return}
+  try{S.key=(await api("key",{key:v})).key;$("key").value="";keyMsg();for(const ip of S.order)check(ip,["ipapi_is"])}catch(x){$("keyState").textContent=x.message}};
+const theme=v=>{v?document.documentElement.dataset.theme=v:delete document.documentElement.dataset.theme;try{v?localStorage.theme=v:localStorage.removeItem("theme")}catch{}
+  for(const b of $("theme").children)b.setAttribute("aria-pressed",b.dataset.v==(v||"")),b.classList.toggle("pri",b.dataset.v==(v||""))};
+$("theme").onclick=e=>{if(e.target.dataset.v!=null)theme(e.target.dataset.v)};
+$("reset").onclick=async()=>{if(!confirm("恢复默认会清掉密钥，外观改回跟随系统。查过的结果不动。继续？"))return;theme("");try{S.key=(await api("key",{key:""})).key;keyMsg()}catch(x){$("keyState").textContent=x.message}};
+let th="";try{th=localStorage.theme||""}catch{}theme(th);
+api("state").then(d=>{S.auto=d.auto;S.key=d.key;S.keyEnv=d.key_env;S.saved=d.saved;$("ver").textContent="v"+d.version;draw()},e=>say(e.message,"err"));$("ips").focus();
+</script></body></html>
