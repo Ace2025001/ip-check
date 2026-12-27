@@ -41,7 +41,7 @@
 | 用途 | 关键源，越靠前越重要 | 另外要看 |
 |---|---|---|
 | 养号、TikTok、跨境电商 | ping0、IPPure、ipapi.is、net.coffee | ping0、IPOK 估的共用人数 |
-| 付款、怕被风控 | IPQS、Scamalytics | |
+| 金融、支付、怕被风控 | IPQS、Scamalytics | |
 | ChatGPT、Claude | net.coffee 的 AI 场景分、IPQS、Scamalytics | 以实际能不能打开为准 |
 | 自己上网、搭节点 | Shodan | 线路和速度要另外测 |
 

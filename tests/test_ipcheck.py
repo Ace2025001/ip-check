@@ -359,9 +359,9 @@ class Reports(unittest.TestCase):
         report.save(ip, "shodan", {"found": False})
         report.save(ip, "ipqs", parse.ipqs(IPQS)[1])
         self.assertEqual(got()["自己上网、搭节点"]["verdict"], "适合")
-        self.assertEqual(got()["付款、怕被风控"]["verdict"], "没查齐")      # 有没过的，也还差一个
+        self.assertEqual(got()["金融、支付、怕被风控"]["verdict"], "没查齐")      # 有没过的，也还差一个
         report.save(ip, "scam", parse.scam(SCAM.replace("Server\nYes", "Server\nNo"))[1])
-        self.assertEqual(got()["付款、怕被风控"]["verdict"], "不建议")
+        self.assertEqual(got()["金融、支付、怕被风控"]["verdict"], "不建议")
         report.save(ip, "coffee", parse.coffee(COFFEE)[1])
         ai = got()["ChatGPT、Claude"]
         self.assertEqual((ai["verdict"], ai["ok"]), ("要留意", 2))

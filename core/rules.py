@@ -26,7 +26,7 @@ ORDER = ["ping0", "ippure", "ipapi_is", "coffee", "ip_api", "ipok", "ipqs", "sca
 # "coffee:ai" 只看 net.coffee 的 AI 场景分，其余看这个源整体过没过。
 USES = [
     {"id": "account", "short": "养号电商", "name": "养号、TikTok、跨境电商", "keys": ["ping0", "ippure", "ipapi_is", "coffee"], "shared": True},
-    {"id": "pay", "short": "付款", "name": "付款、怕被风控", "keys": ["ipqs", "scam"]},
+    {"id": "pay", "short": "金融付款", "name": "金融、支付、怕被风控", "keys": ["ipqs", "scam"]},
     {"id": "ai", "short": "AI", "name": "ChatGPT、Claude", "keys": ["coffee:ai", "ipqs", "scam"], "tip": "以实际能不能打开为准"},
     {"id": "node", "short": "上网节点", "name": "自己上网、搭节点", "keys": ["shodan"], "tip": "线路和速度要另外测"},
 ]
