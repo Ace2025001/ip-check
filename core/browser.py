@@ -16,7 +16,7 @@ import urllib.request
 from . import parse, sources
 from .parse import NotReady
 
-KEYS = ("coffee", "ippure")      # 核对过规定、允许偶尔打开一次的两站
+KEYS = ("ippure",)      # 核对过规定、允许偶尔打开一次的两站
 WAIT = 35                        # 每页最多等几秒
 BLOCKED = re.compile(r"just a moment|verify you are human|checking your browser|attention required|access denied|"
                      r"真人验证|人机验证|安全验证|正在进行安全", re.I)
@@ -96,6 +96,7 @@ class Browser:
                 break
         if last:
             return last
+        print('DBG', repr(text[:6000]), flush=True)
         if BLOCKED.search(text[:3000]):
             raise NotReady("%s 要真人验证，GitHub 上的机器过不去" % name)
         raise NotReady("%s 的网页打开了，等了 %d 秒没出结果" % (name, WAIT))
