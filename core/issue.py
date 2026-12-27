@@ -9,6 +9,7 @@ import json
 import os
 import re
 import sys
+import traceback
 import urllib.request
 
 from . import browser, parse, report, sources
@@ -172,7 +173,8 @@ def on_open(issue):
         return
     except Exception:
         api("PATCH", "issues/comments/%d" % cid, {"body": "这次没跑完。重新开一个表单再试；还不行就看 Actions 里的记录。"})
-        raise
+        traceback.print_exc()
+        return
     api("PATCH", "issues/comments/%d" % cid, {"body": body})
     api("PATCH", "issues/%d" % num, {"title": title(ips)})
 
@@ -186,7 +188,7 @@ def on_comment(issue, comment):
     if not old:
         return say("这里还没有结果，没法补。先开一个“测 IP”表单。")
     ips = unpack(old["body"])
-    if text.strip() in ("重查", "重测"):
+    if text.strip().split("\n")[0].strip() in ("重查", "重测"):
         say("正在重查，上面的结果一两分钟后更新。")
         run(ips)
         msg = "重查好了"
@@ -219,4 +221,7 @@ if __name__ == "__main__":
     try:
         main()
     except NotReady as e:
-        sys.exit(str(e))
+        print(e)
+    except Exception:          # 正常结束，免得 GitHub 发“运行失败”的邮件；详情在运行记录里
+        traceback.print_exc()
+    sys.exit(0)

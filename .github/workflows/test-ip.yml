@@ -28,6 +28,7 @@ jobs:
         github.event.issue.user.login == github.repository_owner &&
         startsWith(github.event.issue.body, '### 要测的 IP')))
     runs-on: ubuntu-24.04
+    continue-on-error: true      # 出错也算正常结束，不触发 GitHub 的失败邮件
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
