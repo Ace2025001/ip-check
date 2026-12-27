@@ -185,19 +185,19 @@ def _uses(rec, rows, country):
     """每种用途的关键源过没过。没查齐就不下结论。"""
     by = {r["key"]: r for r in rows}
 
-    def one(k):
+    def one(k, role):
         key, _, part = k.partition(":")
         data = (rec["sources"].get(key) or {}).get("data")
         if part:
             st, why = rules.coffee_ai(data, country) if data else ("pending", "")
-            return {"key": k, "name": by[key]["name"] + " 的 AI 场景", "status": st, "why": why}
+            return {"key": k, "name": by[key]["name"] + " 的 AI 场景", "role": role, "status": st, "why": why}
         sides = [by[key][s]["status"] for s in ("home", "pure") if by[key][s]]
         st = "bad" if "bad" in sides else "pending" if "pending" in sides else "ok"
-        return {"key": k, "name": by[key]["name"], "status": st, "why": ""}
+        return {"key": k, "name": by[key]["name"], "role": role, "status": st, "why": ""}
 
     out = []
     for use in rules.USES:
-        items = [one(k) for k in use["keys"]]
+        items = [one(k, role) for k, role in use["keys"]]
         n = {s: sum(x["status"] == s for x in items) for s in ("ok", "bad", "pending")}
         verdict = ("没查齐" if n["pending"] else "适合" if not n["bad"] else
                    "不建议" if n["bad"] * 2 >= len(items) else "要留意")
@@ -207,7 +207,7 @@ def _uses(rec, rows, country):
                 v = ((rec["sources"].get(key) or {}).get("data") or {}).get({"ping0": "share", "ipok": "shared"}[key])
                 if v:
                     shared.append("%s 估 %s 人" % (by[key]["name"], v))
-        out.append({"id": use["id"], "short": use["short"], "name": use["name"], "tip": use.get("tip", ""), "items": items, "ok": n["ok"],
+        out.append({"id": use["id"], "short": use["short"], "name": use["name"], "care": use["care"], "more": use["more"], "items": items, "ok": n["ok"],
                     "bad": n["bad"], "pending": n["pending"], "total": len(items), "verdict": verdict,
                     "status": "pending" if n["pending"] else "bad" if n["bad"] else "ok", "shared": "，".join(shared)})
     return out
@@ -222,8 +222,6 @@ def use_line(u):
             parts.append("%s：%s" % (word, "、".join(names)))
     if u["shared"]:
         parts.append("共用人数：" + u["shared"])
-    if u["tip"]:
-        parts.append(u["tip"])
     return "；".join(parts)
 
 
@@ -278,7 +276,8 @@ def to_text(r):
             out.append("    这次没查到：" + x["error"])
         out += ["    " + n for n in x["notes"]]
     out += ["", "适合什么（按各源查的内容推断，不影响分数）："]
-    out += ["- %s：%s。%s" % (u["name"], u["verdict"], u["text"]) for u in r["uses"]]
+    for u in r["uses"]:
+        out += ["- %s：%s。%s" % (u["name"], u["verdict"], u["text"]), "    在乎：%s。%s" % (u["care"], u["more"])]
     todo = [x for x in r["sources"] if x["how"] == "paste" and not x["at"]]
     if todo:
         out += ["", "还要在浏览器里打开这几页，全选复制，再用 add 补进来："]

@@ -369,6 +369,10 @@ class Reports(unittest.TestCase):
         self.assertIn("用不了", got()["ChatGPT、Claude"]["text"])
         report.save(ip, "ping0", parse.ping0(PING0)[1])
         self.assertIn("10 - 100", got()["养号、TikTok、跨境电商"]["text"])
+        self.assertIn("在乎：", report.to_text(report.build(ip)))
+        for u in rules.USES:
+            self.assertTrue(u["care"] and u["more"])
+            self.assertTrue(all(k.split(":")[0] in rules.ORDER and role for k, role in u["keys"]))
         before = report.build(ip)["score"]
         old, rules.USES = rules.USES, []
         try:

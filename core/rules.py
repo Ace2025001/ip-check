@@ -24,11 +24,25 @@ ORDER = ["ping0", "ippure", "ipapi_is", "coffee", "ip_api", "ipok", "ipqs", "sca
 # ---- 适合什么：每种用途看哪几个关键源，越靠前越重要。只提示，不影响上面两个分数 --
 # 按各源查的内容推断的，平台没有公开自己用哪家的数据。
 # "coffee:ai" 只看 net.coffee 的 AI 场景分，其余看这个源整体过没过。
+# care 是在乎什么，more 是补充说明，keys 是（源，为什么关键）。
 USES = [
-    {"id": "account", "short": "养号电商", "name": "养号、TikTok、跨境电商", "keys": ["ping0", "ippure", "ipapi_is", "coffee"], "shared": True},
-    {"id": "pay", "short": "金融付款", "name": "金融、支付、怕被风控", "keys": ["ipqs", "scam"]},
-    {"id": "ai", "short": "AI", "name": "ChatGPT、Claude", "keys": ["coffee:ai", "ipqs", "scam"], "tip": "以实际能不能打开为准"},
-    {"id": "node", "short": "上网节点", "name": "自己上网、搭节点", "keys": ["shodan"], "tip": "线路和速度要另外测"},
+    {"id": "account", "short": "养号电商", "name": "养号、TikTok、跨境电商",
+     "care": "像不像普通人家里的网",
+     "more": "机房 IP 或很多人共用的 IP，容易被要求验证、限制流量。",
+     "keys": [("ping0", "判家宽、估共用人数"), ("ippure", "判家宽和风险"),
+              ("ipapi_is", "判机房和代理"), ("coffee", "信任分")], "shared": True},
+    {"id": "pay", "short": "金融付款", "name": "金融、支付、怕被风控",
+     "care": "有没有欺诈和代理记录",
+     "more": "风险分高，付款容易被拒或多一道验证。IP 所在国家最好和账号、银行卡一致。",
+     "keys": [("ipqs", "欺诈评分"), ("scam", "欺诈评分")]},
+    {"id": "ai", "short": "AI", "name": "ChatGPT、Claude",
+     "care": "所在地区支不支持，IP 有没有被滥用过",
+     "more": "分数只是参考，以实际能不能打开为准。",
+     "keys": [("coffee:ai", "AI 场景分"), ("ipqs", "欺诈评分"), ("scam", "欺诈评分")]},
+    {"id": "node", "short": "上网节点", "name": "自己上网、搭节点",
+     "care": "快、稳、没有多开的端口",
+     "more": "像不像家宽不重要，速度和线路要另外测。",
+     "keys": [("shodan", "开放端口")]},
 ]
 
 # ---- 门槛 -------------------------------------------------------------------
