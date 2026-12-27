@@ -74,7 +74,7 @@ dialog h3{margin:0 0 10px;font-size:18px}dialog h4{margin:16px 0 4px;font-size:1
 <dialog id="dHelp" aria-labelledby="hHelp"><h3 id="hHelp">帮助</h3>
   <h4>怎么用</h4><ol class="steps"><li>填 IP，点“检测”，能自动查的先出结果。</li><li>点蓝色框里的网站，打开这个 IP 的结果页。</li><li>在那一页按 Ctrl+A 全选、Ctrl+C 复制。</li><li>回到这里按 Ctrl+V，工具自己认是哪个站、哪个 IP。</li></ol>
   <h4>分数怎么看</h4><ul><li>家宽分看像不像真家宽，8 个源；纯净分看有没有风险记录，9 个源。</li><li>分子是“过”的源数。“待查”既不算过，也不算不过。</li><li>每个源为什么不过，写在它那一行。</li></ul>
-  <h4>“用来做什么”怎么用</h4><p>点一个用途，会标出关键源，“关键 1”最重要，源的位置不变。按钮上的 3/4 是 4 个关键源过了 3 个。查了多个 IP 时，上面有对比表，点列头排序。关键源是按各站查的内容推断的，平台没公开自己用哪家，不改两个分数。</p>
+  <h4>“用来做什么”怎么用</h4><p>点一个用途，会标出关键源，“关键 1”最重要，源的位置不变。按钮上的 3/4 是 4 个关键源过了 3 个。查了多个 IP 时，上面有对比表，点列头排序，再点一次恢复。关键源是按各站查的内容推断的，平台没公开自己用哪家，不改两个分数。</p>
   <h4>数据去哪了</h4><p>结果存在工具文件夹的 results 里，不上传。查询时，被查的 IP 会发给各个检测站。粘贴的网页只留判定用的字段，整页文字不保存。</p>
   <h4>常见情况</h4><ul><li>IPQS 提示次数用完：明天再查。</li><li>ping0 要真人验证：自己过一下，再点“大模型检测”旁边的“点击检测”。</li><li>都连不上：检查网络和代理。</li></ul>
   <div class="end"><button class="pri" data-close>知道了</button></div>
@@ -128,7 +128,7 @@ function summary(){
   const C=cols(),[k,dir]=S.sort,f=C.find(x=>x[0]==k)?.[2],l=[...S.order];
   if(f)l.sort((a,b)=>dir*((f(S.res[b]).ok-f(S.res[a]).ok)||(f(S.res[a]).bad-f(S.res[b]).bad)));
   const cl=x=>`${x[3]?"u":""} ${x[0]==S.use?"on":""}`;
-  c.innerHTML=`<table class="sum"><caption class="sm" style="padding:9px 18px 0;text-align:left">${S.order.length} 个 IP 对比，点列头排序，点 IP 跳到详情</caption><thead><tr><th scope="col"><button data-sort="">IP</button></th>${C.map(x=>`<th scope="col" class="${cl(x)}" aria-sort="${k==x[0]?dir>0?"descending":"ascending":"none"}"><button data-sort="${x[0]}">${x[1]}${k==x[0]?dir>0?" ↓":" ↑":""}</button></th>`).join("")}</tr></thead>
+  c.innerHTML=`<table class="sum"><caption class="sm" style="padding:9px 18px 0;text-align:left">${S.order.length} 个 IP 对比，点列头排序，再点恢复，点 IP 跳到详情</caption><thead><tr><th scope="col"><button data-sort="">IP</button></th>${C.map(x=>`<th scope="col" class="${cl(x)}" aria-sort="${k==x[0]?dir>0?"descending":"ascending":"none"}"><button data-sort="${x[0]}">${x[1]}${k==x[0]?dir>0?" ↓":" ↑":""}</button></th>`).join("")}</tr></thead>
     <tbody>${l.map(ip=>`<tr><td><button class="txt" data-jump="${E(ip)}">${E(ip)}</button></td>${C.map(x=>`<td class="${cl(x)}">${cnt(x[2](S.res[ip]))}</td>`).join("")}</tr>`).join("")}</tbody></table>`}
 
 function draw(){
@@ -172,7 +172,7 @@ $("pasteOk").onclick=()=>{const t=$("pasteBox").value;$("dPaste").close();$("pas
 
 document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
   if(d.go||d.jump){const c=document.querySelector(`.res[data-ip="${d.ip||d.jump}"]`),x=d.go?c.querySelector(`[data-key="${d.go}"]`):c;x.scrollIntoView({block:d.go?"center":"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});if(d.go){x.classList.add("hit");setTimeout(()=>x.classList.remove("hit"),1600);x.querySelector("a").focus({preventScroll:true})}return}
-  if("sort" in d){S.sort=!d.sort?["",1]:S.sort[0]!=d.sort?[d.sort,1]:S.sort[1]>0?[d.sort,-1]:["",1];summary();return document.querySelector(`[data-sort="${d.sort}"]`).focus()}
+  if("sort" in d){S.sort=!d.sort?["",1]:S.sort[0]!=d.sort?[d.sort,1]:["",1];summary();return document.querySelector(`[data-sort="${d.sort}"]`).focus()}
   if("use" in d){S.use=d.use;try{d.use?localStorage.use=d.use:localStorage.removeItem("use")}catch{}draw();return document.querySelector(`button[data-use="${d.use}"][data-ip="${d.ip}"]`)?.focus({preventScroll:true})}
   if("close" in d)return t.closest("dialog").close();if("set" in d)return $("bSet").click();
   if(t.id=="bPaste"){try{take(await navigator.clipboard.readText())}catch{$("dPaste").showModal();$("pasteBox").focus()}return}
