@@ -144,6 +144,10 @@ def run(ips):
             for key in browser.KEYS:
                 if key not in report.load(ip)["sources"]:
                     report.save(ip, key, error=str(e))
+    for ip in ips:       # 超时或没连上的，再试一次
+        for key in sources.auto_keys():
+            if re.search("没回应|连不上", report.load(ip)["sources"][key].get("error") or ""):
+                report.run_auto(ip, key)
     for ip in ips:       # 运行记录里只写源和有没有查到
         for k, v in report.load(ip)["sources"].items():
             print(sources.SOURCES[k]["name"], v.get("error") or "查到了", flush=True)
