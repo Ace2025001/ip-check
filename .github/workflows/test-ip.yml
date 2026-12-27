@@ -1,0 +1,42 @@
+name: 测 IP
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      ips:
+        description: 要测的 IP，多个用空格隔开，最多 3 个
+        required: true
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: test-ip-${{ github.event.issue.number || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    # 只认仓库所有者本人，只认“测 IP”表单开的 issue
+    if: >-
+      github.actor == github.repository_owner &&
+      (github.event_name == 'workflow_dispatch' ||
+       (!github.event.issue.pull_request &&
+        github.event.issue.user.login == github.repository_owner &&
+        startsWith(github.event.issue.body, '### 要测的 IP')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      # 表单内容由程序从事件文件里读，不拼进命令
+      - run: python3 -m core.issue
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          IPAPI_IS_KEY: ${{ secrets.IPAPI_IS_KEY }}
+          SCAMALYTICS_USER: ${{ secrets.SCAMALYTICS_USER }}
+          SCAMALYTICS_KEY: ${{ secrets.SCAMALYTICS_KEY }}

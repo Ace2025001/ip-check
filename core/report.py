@@ -112,6 +112,12 @@ def save(ip, key, data=None, error=None):
         _write(_path(ip), rec)
 
 
+def restore(ip, rec):
+    """把以前存的整份结果放回来。只收认识的源。"""
+    got = {k: v for k, v in (rec.get("sources") or {}).items() if k in ORDER and isinstance(v, dict)}
+    _write(_path(ip), {"ip": ip, "sources": got})
+
+
 def saved():
     """查过的 IP，最近的在前。"""
     try:
@@ -230,11 +236,12 @@ def build(ip):
     rec = load(ip)
     api = (rec["sources"].get("ip_api") or {}).get("data") or {}
     country = api.get("countryCode")
+    auto = sources.auto_keys()
     rows, tally = [], {"home": [0, 0, 0], "pure": [0, 0, 0]}
     for key in ORDER:
         src, got = sources.SOURCES[key], rec["sources"].get(key) or {}
         v = rules.JUDGES[key](got["data"], country) if got.get("data") else None
-        row = {"key": key, "name": src["name"], "how": src["how"], "url": sources.page(key, ip),
+        row = {"key": key, "name": src["name"], "how": "auto" if key in auto else "paste", "url": sources.page(key, ip),
                "why": src.get("why", ""), "tip": src.get("tip", ""), "summary": v.summary if v else "",
                "notes": v.notes if v else [], "at": got.get("at"), "error": got.get("error"),
                "error_at": got.get("error_at"), "checked": bool(got)}

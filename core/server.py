@@ -10,7 +10,7 @@ from . import __version__, report, sources
 from .parse import NotReady
 
 PAGE = os.path.join(report.ROOT, "web", "index.html")
-AUTO = [k for k in report.ORDER if sources.SOURCES[k]["how"] == "auto"]
+AUTO = sources.auto_keys()
 _gate = threading.BoundedSemaphore(6)      # 同时最多查 6 个，别把人家站点查烦
 
 

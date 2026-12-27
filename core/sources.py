@@ -6,6 +6,7 @@ how=paste  你在浏览器里打开，全选复制，粘贴回来。原因写在
 每个源的条款核对见 docs/来源与条款.md。
 """
 import json
+import os
 import socket
 import ssl
 import urllib.error
@@ -35,6 +36,18 @@ SOURCES = {
              "page": "https://www.ipqualityscore.com/free-ip-lookup-proxy-vpn-test/lookup/{ip}",
              "why": "网页每天限次", "tip": "提示次数用完就明天再查"},
 }
+
+
+def has_key(key):
+    """要密钥的两个源填了没有。Scamalytics 只从环境变量读。"""
+    if key == "scam":
+        return bool(os.environ.get("SCAMALYTICS_USER") and os.environ.get("SCAMALYTICS_KEY"))
+    return bool(os.environ.get("IPAPI_IS_KEY")) if key == "ipapi_is" else True
+
+
+def auto_keys():
+    """能直接查的源。填了 Scamalytics 官方接口的密钥，它也自动查。"""
+    return [k for k, s in SOURCES.items() if s["how"] == "auto"] + (["scam"] if has_key("scam") else [])
 
 
 def page(key, ip):
@@ -85,9 +98,26 @@ def fetch(key, ip, api_key=None):
         if not api_key:
             raise NotReady("要先填 ipapi.is 的免费密钥，没有它看不到机房、代理这些字段")
         raw = _get("https://api.ipapi.is/", name, data=json.dumps({"q": ip, "key": api_key}).encode())
+    elif key == "scam" and has_key("scam"):
+        return _scam(ip, name)
     else:
         raise NotReady("%s 要在浏览器里打开再粘贴回来" % name)
     got, d = parse.PARSERS[key](raw)
     if got and got != ip:
         raise NotReady("%s 返回的是 %s 的结果，不是 %s，没采用" % (name, got, ip))
     return d
+
+
+def _scam(ip, name):
+    """官方接口。账号只归美国或欧洲其中一个节点，先试美国。"""
+    user, key = (urllib.parse.quote(os.environ[k].strip(), safe="") for k in ("SCAMALYTICS_USER", "SCAMALYTICS_KEY"))
+    for host in ("api11", "api12"):
+        try:
+            got, d = parse.scam_api(_get("https://%s.scamalytics.com/v3/%s/?key=%s&ip=%s" % (host, user, key, ip), name))
+        except NotReady as e:
+            if host == "api11" and ("拒绝" in str(e) or "密钥" in str(e)):
+                continue
+            raise
+        if got != ip:
+            raise NotReady("%s 返回的不是 %s 的结果，没采用" % (name, ip))
+        return d

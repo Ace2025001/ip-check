@@ -19,7 +19,7 @@ if sys.version_info < (3, 8):
 from core import __version__, report, sources   # noqa: E402
 from core.parse import NotReady                 # noqa: E402
 
-AUTO = [k for k in report.ORDER if sources.SOURCES[k]["how"] == "auto"]
+AUTO = sources.auto_keys()
 
 
 def show(ips, as_json):

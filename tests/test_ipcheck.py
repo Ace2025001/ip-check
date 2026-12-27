@@ -18,7 +18,7 @@ os.environ["IPCHECK_RESULTS"] = os.path.join(_TMP, "results")
 os.environ["IPCHECK_CONFIG"] = os.path.join(_TMP, "config.json")
 os.environ.pop("IPAPI_IS_KEY", None)
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from core import parse, report, rules, server, sources   # noqa: E402
+from core import issue, parse, report, rules, server, sources   # noqa: E402
 from core.parse import NotReady                          # noqa: E402
 
 IP = "203.0.113.10"
@@ -388,6 +388,73 @@ class Reports(unittest.TestCase):
                 sources.fetch("ip_api", "1.1.1.1")
         finally:
             sources._get = old
+
+
+class Issue(unittest.TestCase):
+    """GitHub 上的“测 IP”：用假的 GitHub 接口走一遍。"""
+    def setUp(self):
+        self.calls, self.comments = [], []
+        self.old = issue.api, issue.run
+        issue.api, issue.run = self.api, lambda ips: [report.save(ip, "ip_api", {"hosting": False, "proxy": False, "isp": "x|@a<b>"}) for ip in ips]
+
+    def tearDown(self):
+        issue.api, issue.run = self.old
+        for ip in report.saved():
+            report.remove(ip)
+
+    def api(self, method, path, body=None):
+        self.calls.append((method, path, body))
+        if method == "GET":
+            return self.comments
+        if method == "POST":
+            c = {"id": len(self.comments) + 1, "html_url": "u", "user": {"login": issue.BOT}, "body": body["body"]}
+            self.comments.append(c)
+            return c
+        if "comments/" in path:
+            self.comments[int(path.rsplit("/", 1)[1]) - 1]["body"] = body["body"]
+
+    def test_flow(self):
+        ip = "9.9.9.9"
+        report.remove(ip)
+        issue.on_open({"number": 1, "body": "### 要测的 IP\n\n%s\n10.0.0.1 $(id)" % ip})
+        body = self.comments[0]["body"]
+        self.assertIn("**家宽 1/8**", body)
+        self.assertIn("不算过，也不算不过", body)
+        self.assertNotIn("@a", body)
+        self.assertIn("家宽 1/8", self.calls[-1][2]["title"])
+        report.remove(ip)                                    # 换一台机器，只靠回帖里存的字段
+        page = IPQS.replace(IP, ip).replace("Report", "[Report](https://x.example/a)")
+        issue.on_comment({"number": 1}, {"body": page})
+        self.assertIn("补上了 9.9.9.9 的 IPQS", self.comments[-1]["body"])
+        self.assertIn("ip-check:", self.comments[0]["body"])
+        self.assertEqual(report.load(ip)["sources"]["ip_api"]["data"]["isp"], "x|@a<b>")
+        issue.on_comment({"number": 1}, {"body": "随便聊聊"})
+        self.assertIn("认不出", self.comments[-1]["body"])
+
+    def test_bad_input(self):
+        issue.on_open({"number": 1, "body": "### 要测的 IP\n\n; rm -rf / 10.0.0.1"})
+        self.assertIn("没有能查的 IP", self.comments[0]["body"])
+
+    def test_limit(self):
+        good, bad = issue.pick("1.1.1.1 8.8.8.8 9.9.9.9 8.8.4.4")
+        self.assertEqual((len(good), len(bad)), (3, 1))
+
+    def test_unmark(self):
+        self.assertEqual(issue.unmark("| [A](http://x) | B |\n| --- | --- |\n## C"), "A \n B".replace(" ", "") + "\nC")
+
+    def test_scam_api_missing_is_pending(self):
+        ext = {"firehol": {"ip_blacklisted_30": False, "ip_blacklisted_1day": False, "is_proxy": False},
+               "ip2proxy_lite": {"proxy_type": "0", "ip_blacklisted": False}, "ipsum": {"ip_blacklisted": False},
+               "spamhaus_drop": {"ip_blacklisted": False}, "x4bnet": {"is_tor": False, "is_blacklisted_spambot": False}}
+        raw = {"scamalytics": {"status": "ok", "ip": IP, "scamalytics_score": 5, "scamalytics_risk": "low",
+                               "scamalytics_proxy": {"is_datacenter": False, "is_vpn": False}}, "external_datasources": ext}
+        ip, d = parse.scam_api(raw)
+        v = rules.judge_scam(d)
+        self.assertEqual((ip, v.side("home"), v.side("pure")[0]), (IP, ("pending", ["缺：网页代理"]), "ok"))
+        raw["scamalytics"]["scamalytics_proxy"]["is_vpn"] = True
+        self.assertEqual(rules.judge_scam(parse.scam_api(raw)[1]).side("home")[0], "bad")
+        ext["firehol"] = {}
+        self.assertEqual(rules.judge_scam(parse.scam_api(raw)[1]).side("pure")[0], "pending")
 
 
 class Server(unittest.TestCase):

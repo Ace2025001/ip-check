@@ -1,0 +1,12 @@
+name: 测 IP
+description: 填 IP 提交，一两分钟后结果会出现在下面
+title: "测 IP"
+body:
+  - type: textarea
+    id: ips
+    attributes:
+      label: 要测的 IP
+      description: 一行一个，一次最多 3 个，只支持 IPv4
+      placeholder: 8.8.8.8
+    validations:
+      required: true

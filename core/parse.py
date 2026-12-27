@@ -243,6 +243,43 @@ def ip_api(raw):
                                      "mobile", "proxy", "hosting"))
 
 
+def scam_api(raw):
+    """Scamalytics 官方接口。免费档没有“网页代理”这一项，留空，判定时算待查。"""
+    v = _json(raw, "Scamalytics")
+    d = v.get("scamalytics") if isinstance(v.get("scamalytics"), dict) else {}
+    if d.get("status") != "ok" or d.get("scamalytics_score") is None:
+        err = str(d.get("error") or v.get("error") or d.get("status") or "")
+        raise NotReady("Scamalytics 本月次数用完了" if "limit" in err.lower() else
+                       "Scamalytics 说密钥不对" if "auth" in err.lower() else "Scamalytics 没给出结果")
+    ext = v.get("external_datasources") or {}
+
+    def flag(group, *names):
+        """任一项为真就算真；一项都没给就是没拿到。"""
+        g = d.get(group) if group == "scamalytics_proxy" else ext.get(group)
+        vals = [g.get(n) for n in names] if isinstance(g, dict) else []
+        vals = [str(x).lower() in ("true", "1") for x in vals if str(x).lower() in ("true", "false", "0", "1")]
+        return any(vals) if vals else None
+
+    def either(*vals):
+        vals = [x for x in vals if x is not None]
+        return any(vals) if vals else None
+
+    pub = (ext.get("ip2proxy_lite") or {}).get("proxy_type")
+    dc = flag("scamalytics_proxy", "is_datacenter")
+    proxies = {"anonymizing_vpn": flag("scamalytics_proxy", "is_vpn"), "tor_exit_node": flag("x4bnet", "is_tor"),
+               "server": either(dc, flag("x4bnet", "is_datacenter")),
+               "public_proxy": either(None if pub is None else str(pub).upper() == "PUB", flag("firehol", "is_proxy")),
+               "search_engine_robot": flag("google", "is_googlebot"),
+               "residential_proxy": flag("scamalytics_proxy", "is_resproxy")}
+    lists = {"firehol": flag("firehol", "ip_blacklisted_30", "ip_blacklisted_1day"),
+             "ip2proxylite": flag("ip2proxy_lite", "ip_blacklisted"), "ipsum": flag("ipsum", "ip_blacklisted"),
+             "spamhaus": flag("spamhaus_drop", "ip_blacklisted"), "x4bnet_spambot": flag("x4bnet", "is_blacklisted_spambot")}
+    return d.get("ip"), {"score": float(d["scamalytics_score"]), "datacenter": bool(dc),
+                         "risk": str(d.get("scamalytics_risk") or "").lower().replace(" ", "_") or None,
+                         "proxies": {k: x for k, x in proxies.items() if x is not None},
+                         "blacklists": {k: x for k, x in lists.items() if x is not None}}
+
+
 def shodan(raw):
     d = _json(raw, "Shodan")
     if "No information" in str(d.get("detail") or ""):
