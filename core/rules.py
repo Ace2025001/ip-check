@@ -18,6 +18,19 @@ SCORE = {
     PURE: ["coffee", "ping0", "ippure", "ipqs", "scam", "ipapi_is", "shodan", "ipok", "ripe"],
 }
 
+# ---- 显示顺序：位置固定，不随用途变。先是主要看家宽的，再是主要看风险的 ----------
+ORDER = ["ping0", "ippure", "ipapi_is", "coffee", "ip_api", "ipok", "ipqs", "scam", "shodan", "ripe"]
+
+# ---- 适合什么：每种用途看哪几个关键源，越靠前越重要。只提示，不影响上面两个分数 --
+# 按各源查的内容推断的，平台没有公开自己用哪家的数据。
+# "coffee:ai" 只看 net.coffee 的 AI 场景分，其余看这个源整体过没过。
+USES = [
+    {"id": "account", "short": "养号电商", "name": "养号、TikTok、跨境电商", "keys": ["ping0", "ippure", "ipapi_is", "coffee"], "shared": True},
+    {"id": "pay", "short": "付款", "name": "付款、怕被风控", "keys": ["ipqs", "scam"]},
+    {"id": "ai", "short": "AI", "name": "ChatGPT、Claude", "keys": ["coffee:ai", "ipqs", "scam"], "tip": "以实际能不能打开为准"},
+    {"id": "node", "short": "上网节点", "name": "自己上网、搭节点", "keys": ["shodan"], "tip": "线路和速度要另外测"},
+]
+
 # ---- 门槛 -------------------------------------------------------------------
 COFFEE_TRUST_MIN = 90        # 信任分低于它不过
 COFFEE_SCENE_MIN = 6         # 场景分低于它不过
@@ -138,6 +151,18 @@ def judge_coffee(d, country=None):
                    [n for n, k in (("人机流量", "human_pct"), ("场景", "scenes"),
                                    ("黑名单", "dnsbl_hits")) if d.get(k) in (None, [])],
                    d.get("notes") or [])
+
+
+def coffee_ai(d, country=None):
+    """net.coffee 的 AI 场景。返回 (状态, 说明)。"""
+    scenes, labels = d.get("scenes") or [], d.get("scene_labels") or []
+    label = labels[2] if len(labels) > 2 else ""
+    if "AI" in _region(country or d.get("country_code")) or label == "地区不可用":
+        return "bad", "这个地区用不了"
+    if len(scenes) < 3:
+        return "pending", ""
+    bad = label == "不推荐" or (not label and scenes[2] < COFFEE_SCENE_MIN)
+    return ("bad" if bad else "ok"), "%s 分 %s" % (_n(scenes[2]), label)
 
 
 # ---------------------------------------------------------------- ping0

@@ -14,7 +14,7 @@ from .parse import NotReady
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESULTS = os.environ.get("IPCHECK_RESULTS") or os.path.join(ROOT, "results")
 CONFIG = os.environ.get("IPCHECK_CONFIG") or os.path.join(ROOT, "config.local.json")
-ORDER = list(dict.fromkeys(rules.SCORE["home"] + rules.SCORE["pure"]))
+ORDER = rules.ORDER
 _lock = threading.RLock()
 
 
@@ -181,6 +181,52 @@ def _conclude(home, pure, total_home, total_pure):
     return "%s；%s%s。" % (h(), p(), tail)
 
 
+def _uses(rec, rows, country):
+    """每种用途的关键源过没过。没查齐就不下结论。"""
+    by = {r["key"]: r for r in rows}
+
+    def one(k):
+        key, _, part = k.partition(":")
+        data = (rec["sources"].get(key) or {}).get("data")
+        if part:
+            st, why = rules.coffee_ai(data, country) if data else ("pending", "")
+            return {"key": k, "name": by[key]["name"] + " 的 AI 场景", "status": st, "why": why}
+        sides = [by[key][s]["status"] for s in ("home", "pure") if by[key][s]]
+        st = "bad" if "bad" in sides else "pending" if "pending" in sides else "ok"
+        return {"key": k, "name": by[key]["name"], "status": st, "why": ""}
+
+    out = []
+    for use in rules.USES:
+        items = [one(k) for k in use["keys"]]
+        n = {s: sum(x["status"] == s for x in items) for s in ("ok", "bad", "pending")}
+        verdict = ("没查齐" if n["pending"] else "适合" if not n["bad"] else
+                   "不建议" if n["bad"] * 2 >= len(items) else "要留意")
+        shared = []
+        if use.get("shared"):
+            for key in ("ping0", "ipok"):
+                v = ((rec["sources"].get(key) or {}).get("data") or {}).get({"ping0": "share", "ipok": "shared"}[key])
+                if v:
+                    shared.append("%s 估 %s 人" % (by[key]["name"], v))
+        out.append({"id": use["id"], "short": use["short"], "name": use["name"], "tip": use.get("tip", ""), "items": items, "ok": n["ok"],
+                    "bad": n["bad"], "pending": n["pending"], "total": len(items), "verdict": verdict,
+                    "status": "pending" if n["pending"] else "bad" if n["bad"] else "ok", "shared": "，".join(shared)})
+    return out
+
+
+def use_line(u):
+    """一种用途写成一行字。"""
+    parts = ["%d 个关键源过了 %d 个" % (u["total"], u["ok"])]
+    for st, word in (("bad", "没过"), ("pending", "待查"), ("ok", "过了")):
+        names = [x["name"] + ("（%s）" % x["why"] if x["why"] and st != "pending" else "") for x in u["items"] if x["status"] == st]
+        if names:
+            parts.append("%s：%s" % (word, "、".join(names)))
+    if u["shared"]:
+        parts.append("共用人数：" + u["shared"])
+    if u["tip"]:
+        parts.append(u["tip"])
+    return "；".join(parts)
+
+
 def build(ip):
     """一个 IP 的完整结果，网页和命令行都用它。"""
     rec = load(ip)
@@ -205,7 +251,10 @@ def build(ip):
     who = " · ".join(str(x) for x in (api.get("country"), api.get("city"), api.get("isp"),
                                       str(api.get("as") or "").split(" ")[0]) if x)
     score = {s: {"ok": t[0], "bad": t[1], "pending": t[2], "total": sum(t)} for s, t in tally.items()}
-    return {"ip": ip, "who": who, "score": score, "sources": rows,
+    uses = _uses(rec, rows, country)
+    for u in uses:
+        u["text"] = use_line(u)
+    return {"ip": ip, "who": who, "score": score, "sources": rows, "uses": uses,
             "conclusion": _conclude(tally["home"], tally["pure"], score["home"]["total"], score["pure"]["total"])}
 
 
@@ -228,6 +277,8 @@ def to_text(r):
         if x["error"]:
             out.append("    这次没查到：" + x["error"])
         out += ["    " + n for n in x["notes"]]
+    out += ["", "适合什么（按各源查的内容推断，不影响分数）："]
+    out += ["- %s：%s。%s" % (u["name"], u["verdict"], u["text"]) for u in r["uses"]]
     todo = [x for x in r["sources"] if x["how"] == "paste" and not x["at"]]
     if todo:
         out += ["", "还要在浏览器里打开这几页，全选复制，再用 add 补进来："]

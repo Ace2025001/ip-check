@@ -328,7 +328,8 @@ class Apis(unittest.TestCase):
 class Reports(unittest.TestCase):
     def test_score_layout(self):
         self.assertEqual((len(rules.SCORE["home"]), len(rules.SCORE["pure"])), (8, 9))
-        self.assertEqual(set(report.ORDER), set(sources.SOURCES))
+        self.assertEqual(sorted(report.ORDER), sorted(sources.SOURCES))
+        self.assertEqual(set(report.ORDER), set(rules.SCORE["home"]) | set(rules.SCORE["pure"]))
 
     def test_input(self):
         good, bad = report.split_ips("8.8.8.8, 1.1.1.1:443\n8.8.8.8 192.168.1.1 2001:4860:4860::8888 abc")
@@ -349,6 +350,31 @@ class Reports(unittest.TestCase):
         x = next(s for s in report.build("8.8.4.4")["sources"] if s["key"] == "ippure")
         self.assertEqual((x["home"]["status"], x["error"]), ("ok", "连不上"))
         self.assertIn("8.8.4.4", report.to_text(report.build("8.8.4.4")))
+
+    def test_uses(self):
+        ip = "8.8.4.8"
+        def got():
+            return {u["name"]: u for u in report.build(ip)["uses"]}
+        self.assertEqual({u["verdict"] for u in got().values()}, {"没查齐"})
+        report.save(ip, "shodan", {"found": False})
+        report.save(ip, "ipqs", parse.ipqs(IPQS)[1])
+        self.assertEqual(got()["自己上网、搭节点"]["verdict"], "适合")
+        self.assertEqual(got()["付款、怕被风控"]["verdict"], "没查齐")      # 有没过的，也还差一个
+        report.save(ip, "scam", parse.scam(SCAM.replace("Server\nYes", "Server\nNo"))[1])
+        self.assertEqual(got()["付款、怕被风控"]["verdict"], "不建议")
+        report.save(ip, "coffee", parse.coffee(COFFEE)[1])
+        ai = got()["ChatGPT、Claude"]
+        self.assertEqual((ai["verdict"], ai["ok"]), ("要留意", 2))
+        report.save(ip, "ip_api", {"countryCode": "HK", "isp": "x", "hosting": False, "proxy": False})
+        self.assertIn("用不了", got()["ChatGPT、Claude"]["text"])
+        report.save(ip, "ping0", parse.ping0(PING0)[1])
+        self.assertIn("10 - 100", got()["养号、TikTok、跨境电商"]["text"])
+        before = report.build(ip)["score"]
+        old, rules.USES = rules.USES, []
+        try:
+            self.assertEqual(report.build(ip)["score"], before)             # 不影响分数
+        finally:
+            rules.USES = old
 
     def test_wrong_ip_rejected(self):
         old = sources._get

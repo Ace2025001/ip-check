@@ -29,11 +29,16 @@ textarea{resize:vertical}#ips{min-height:46px;height:46px}
 .sc{background:var(--in);border-radius:12px;padding:10px 14px}.sc strong{font-size:27px;line-height:1.2;font-variant-numeric:tabular-nums}.sc strong small{font-size:17px;color:var(--sub);font-weight:500}
 .bar{display:flex;height:7px;border-radius:9px;overflow:hidden;margin-top:7px;gap:2px}.bar i{flex:1;background:var(--nb)}.bar .ok{background:var(--ok)}.bar .bad{background:var(--bad)}
 .con{margin:0;font-weight:600}
-.row{display:grid;grid-template-columns:104px 156px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:9px 18px;border-top:1px solid var(--line)}
-.row .nm{font-weight:600}.tags{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.row{display:grid;grid-template-columns:150px 156px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:9px 18px;border-top:1px solid var(--line)}
+.row .nm{font-weight:600;display:flex;align-items:center;justify-content:space-between}.tags{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .tag{font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap;text-align:center;background:var(--nb);color:var(--sub)}.tag.ok{color:var(--ok);background:var(--okb)}.tag.bad{color:var(--bad);background:var(--badb)}
 .why{font-size:14px;overflow-wrap:anywhere}.why .bad{color:var(--bad)}.why .wa{color:var(--wa)}
 .act{display:flex;gap:6px;justify-self:end}.act .btn,.act button{min-height:34px;padding:0 11px;font-size:14px}
+.uses{border-top:1px solid var(--line);padding:11px 18px}.uses .chips{margin:0}.uses button{min-height:36px;padding:0 13px;border-radius:99px;font-size:14px}.uses button small{font-size:12.5px;opacity:.85}.uses button:not(.pri) small{color:var(--sub);opacity:1}
+.say{display:grid;margin-top:9px}.say>div{grid-area:1/1;visibility:hidden}.say>.on{visibility:visible}.say p{margin:0}.say .tag{margin-right:6px}.say button{min-height:0;border:0;border-radius:4px;background:none;color:var(--act);padding:0 1px;font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+.nm i{visibility:hidden;font:600 12px/1.6 inherit;font-family:inherit;font-style:normal;white-space:nowrap;color:var(--act);border:1px solid currentColor;border-radius:6px;padding:0 5px;margin-left:6px}.key .nm i{visibility:visible}
+.row.key{background:var(--actb);box-shadow:inset 4px 0 0 var(--act)}.row.dim{opacity:.62}.row.dim:hover,.row.dim:focus-within{opacity:1}.row.hit{outline:3px solid var(--act);outline-offset:-3px}
+.sumw{overflow-x:auto}.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.sum th,.sum td{text-align:center;padding:7px 6px;border-top:1px solid var(--line);white-space:nowrap}.sum thead th{border-top:0;padding-block:5px}.sum thead button{border:0;background:none;padding:0 6px;font-size:14px;font-weight:600;min-height:34px}.sum tbody button{font:600 14px Consolas,ui-monospace,Menlo,monospace}.sum .on{background:var(--actb)}
 .todo{background:var(--actb)}.todo .btn{background:var(--card)}
 .steps{margin:4px 0 10px;padding-left:20px}
 .spin{width:13px;height:13px;border:2px solid var(--line);border-top-color:var(--act);border-radius:50%;display:inline-block;animation:s .8s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes s{to{transform:rotate(1turn)}}
@@ -42,7 +47,7 @@ dialog h3{margin:0 0 10px;font-size:18px}dialog h4{margin:16px 0 4px;font-size:1
 .end{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 .empty{text-align:center;padding:34px 18px;color:var(--sub)}
 :focus-visible{outline:2px solid var(--act);outline-offset:2px}[hidden]{display:none!important}
-@media(max-width:680px){main{padding-inline:10px}.pad{padding:12px}.ask{flex-direction:column}.ask .pri{min-height:44px}.row{grid-template-columns:minmax(0,1fr) auto;padding:10px 12px}.row .tags{justify-self:end;display:flex}.row .why{grid-column:1/-1}.row .act{grid-column:1/-1;justify-self:start}.sc{padding:9px 11px}.sc strong{font-size:23px}.head h2{font-size:19px}}
+@media(max-width:680px){main{padding-inline:10px}.pad{padding:12px}.ask{flex-direction:column}.ask .pri{min-height:44px}.row{grid-template-columns:minmax(0,1fr) auto;padding:10px 12px}.row .tags{justify-self:end;display:flex}.row .why{grid-column:1/-1}.row .act{grid-column:1/-1;justify-self:start}.row .nm{justify-content:start}.sc{padding:9px 11px}.uses{padding-inline:12px}.sum .u:not(.on){display:none}.sc strong{font-size:23px}.head h2{font-size:19px}}
 @media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
 </style></head><body><main>
 <nav><b>IP 多源检测</b><small id="ver"></small><button class="txt" id="bSet">设置</button><button class="txt" id="bHelp">帮助</button></nav>
@@ -52,6 +57,7 @@ dialog h3{margin:0 0 10px;font-size:18px}dialog h4{margin:16px 0 4px;font-size:1
   <div class="msg" id="msg" role="status" hidden></div>
 </section>
 <section class="card pad todo" id="todo" hidden></section>
+<section class="card sumw" id="sum" hidden></section>
 <div id="out"><section class="card empty" id="empty">填一个 IP，点“检测”。<br>10 个源里 5 个自动查，另外 5 个点开网页，复制回来就行。</section></div>
 </main>
 
@@ -68,6 +74,7 @@ dialog h3{margin:0 0 10px;font-size:18px}dialog h4{margin:16px 0 4px;font-size:1
 <dialog id="dHelp" aria-labelledby="hHelp"><h3 id="hHelp">帮助</h3>
   <h4>怎么用</h4><ol class="steps"><li>填 IP，点“检测”，能自动查的先出结果。</li><li>点蓝色框里的网站，打开这个 IP 的结果页。</li><li>在那一页按 Ctrl+A 全选、Ctrl+C 复制。</li><li>回到这里按 Ctrl+V，工具自己认是哪个站、哪个 IP。</li></ol>
   <h4>分数怎么看</h4><ul><li>家宽分看像不像真家宽，8 个源；纯净分看有没有风险记录，9 个源。</li><li>分子是“过”的源数。“待查”既不算过，也不算不过。</li><li>每个源为什么不过，写在它那一行。</li></ul>
+  <h4>“用来做什么”怎么用</h4><p>点一个用途，会标出关键源，“关键 1”最重要，源的位置不变。按钮上的 3/4 是 4 个关键源过了 3 个。查了多个 IP 时，上面有对比表，点列头排序。关键源是按各站查的内容推断的，平台没公开自己用哪家，不改两个分数。</p>
   <h4>数据去哪了</h4><p>结果存在工具文件夹的 results 里，不上传。查询时，被查的 IP 会发给各个检测站。粘贴的网页只留判定用的字段，整页文字不保存。</p>
   <h4>常见情况</h4><ul><li>IPQS 提示次数用完：明天再查。</li><li>ping0 要真人验证：自己过一下，再点“大模型检测”旁边的“点击检测”。</li><li>都连不上：检查网络和代理。</li></ul>
   <div class="end"><button class="pri" data-close>知道了</button></div>
@@ -79,7 +86,7 @@ dialog h3{margin:0 0 10px;font-size:18px}dialog h4{margin:16px 0 4px;font-size:1
 <script>
 "use strict";
 const $=id=>document.getElementById(id),E=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";");
-const S={auto:[],order:[],res:{},busy:{},saved:[]};
+const S={use:"",sort:["",1],auto:[],order:[],res:{},busy:{},saved:[]};
 async function api(path,body={}){
   let r;try{r=await fetch("/api/"+path,{method:"POST",headers:{"Content-Type":"application/json","X-IP-Check":"1"},body:JSON.stringify(body)})}
   catch{throw Error("工具已经停了。重新打开它的窗口，再刷新这个页面")}
@@ -89,7 +96,7 @@ let mt;function say(t,k=""){const m=$("msg");clearTimeout(mt);m.hidden=!t;m.text
 const W={ok:"过",bad:"不过",pending:"待查"};
 const when=t=>{if(!t)return"";const d=new Date(t),n=new Date();return(d.toDateString()==n.toDateString()?"今天 ":(d.getMonth()+1)+"-"+d.getDate()+" ")+d.toTimeString().slice(0,5)};
 
-function row(r,x){
+function row(r,x){const u=cur(r),n=u?u.items.findIndex(i=>i.key.split(":")[0]==x.key):-1,cls=u?n<0?"dim":"key":"";
   const busy=S.busy[r.ip]?.has(x.key),tag=(k,n)=>x[k]?`<span class="tag ${busy?"":x[k].status}">${n} ${busy?"…":W[x[k].status]}</span>`:"<span></span>";
   const rs=[...new Set(["home","pure"].flatMap(k=>x[k]?x[k].reasons:[]))];let w="";
   if(busy)w='<span class="spin"></span>查询中';
@@ -99,10 +106,30 @@ function row(r,x){
     if(x.error)w+=(w?"<br>":"")+`<span class="wa">${x.at?"这次没查到，上面是 "+when(x.at)+" 的结果：":""}${E(x.error)}</span>`;
     if(!w)w=`<span class="sm">${x.how=="paste"?"等你打开网页，复制回来":"还没查"}</span>`}
   const again=x.key=="ipapi_is"&&!S.key&&!busy?`<button data-set>填密钥</button>`:x.how=="auto"&&!busy&&(x.error||!x.checked)?`<button data-retry="${x.key}" data-ip="${E(r.ip)}">重查</button>`:"";
-  return `<div class="row"><span class="nm">${E(x.name)}</span><span class="tags">${tag("home","家宽")}${tag("pure","纯净")}</span><div class="why">${w}</div><span class="act">${again}<a class="btn" href="${E(x.url)}" target="_blank" rel="noopener noreferrer" aria-label="打开 ${E(x.name)} 上这个 IP 的页面">打开</a></span></div>`}
+  
+  return `<div class="row ${cls}" data-key="${x.key}"><span class="nm">${E(x.name)}<i${n<0?' aria-hidden="true"':""}>关键 ${n<0?1:n+1}</i></span><span class="tags">${tag("home","家宽")}${tag("pure","纯净")}</span><div class="why">${w}</div><span class="act">${again}<a class="btn" href="${E(x.url)}" target="_blank" rel="noopener noreferrer" aria-label="打开 ${E(x.name)} 上这个 IP 的页面">打开</a></span></div>`}
 
 function score(n,s){const p=s.pending?`<span class="sm">待查 ${s.pending}</span>`:"";
   return `<div class="sc"><span class="sm">${n}</span><br><strong>${s.ok}<small> / ${s.total}</small></strong> ${p}<div class="bar" aria-hidden="true">${'<i class="ok"></i>'.repeat(s.ok)+'<i class="bad"></i>'.repeat(s.bad)+"<i></i>".repeat(s.pending)}</div></div>`}
+
+const cur=r=>r.uses.find(u=>u.id==S.use);
+const say1=(r,u)=>{const f=(st,w)=>{const l=u.items.filter(x=>x.status==st);return l.length?`${w}：${l.map(x=>`<button data-go="${x.key.split(":")[0]}" data-ip="${E(r.ip)}">${E(x.name)}</button>${x.why&&st!="pending"?`（${E(x.why)}）`:""}`).join("、")}`:""};
+  return `<p><span class="tag ${u.status}">${E(u.verdict)}</span><b>${E(u.name)}</b>：${[`${u.total} 个关键源过了 ${u.ok} 个`,f("bad","没过"),f("pending","待查"),f("ok","过了"),u.shared&&"共用人数："+E(u.shared),E(u.tip)].filter(Boolean).join("；")}</p><p class="sm">关键源是按各站查的内容推断的，平台没公开用哪家。不影响两个分数。</p>`};
+const cnt=u=>`${u.ok}/${u.total}${u.pending?` <small>待查 ${u.pending}</small>`:""}`;
+// 每种用途的那句话都先排好、叠在同一格，只显示选中的，切换时下面的内容不会跳
+const uses=r=>{const u=cur(r),btn=(id,t,n="")=>`<button data-use="${id}" data-ip="${E(r.ip)}" class="${id==(u?.id||"")?"pri":""}" aria-pressed="${id==(u?.id||"")}">${E(t)}${n&&` <small>${n}</small>`}</button>`;
+  return `<div class="uses"><div class="chips" role="group" aria-label="按用途看关键源"><span class="sm">用来做什么</span>${btn("","全部")}${r.uses.map(x=>btn(x.id,x.short,`${x.ok}/${x.total}${x.pending?` 待查 ${x.pending}`:""}`)).join("")}</div>
+    <div class="say"><div class="${u?"":"on"}"><p class="sm">点一个用途，下面会标出该看哪几个源。</p></div>${r.uses.map(x=>`<div class="${x==u?"on":""}">${say1(r,x)}</div>`).join("")}</div></div>`};
+
+// 多个 IP 的对比表：顺序不自动变，点列头才排
+const cols=()=>[["home","家宽",r=>r.score.home],["pure","纯净",r=>r.score.pure],...S.res[S.order[0]].uses.map(u=>[u.id,u.short,r=>r.uses.find(x=>x.id==u.id),1])];
+function summary(){
+  const c=$("sum");c.hidden=S.order.length<2;if(c.hidden)return;
+  const C=cols(),[k,dir]=S.sort,f=C.find(x=>x[0]==k)?.[2],l=[...S.order];
+  if(f)l.sort((a,b)=>dir*((f(S.res[b]).ok-f(S.res[a]).ok)||(f(S.res[a]).bad-f(S.res[b]).bad)));
+  const cl=x=>`${x[3]?"u":""} ${x[0]==S.use?"on":""}`;
+  c.innerHTML=`<table class="sum"><caption class="sm" style="padding:9px 18px 0;text-align:left">${S.order.length} 个 IP 对比，点列头排序，点 IP 跳到详情</caption><thead><tr><th scope="col"><button data-sort="">IP</button></th>${C.map(x=>`<th scope="col" class="${cl(x)}" aria-sort="${k==x[0]?dir>0?"descending":"ascending":"none"}"><button data-sort="${x[0]}">${x[1]}${k==x[0]?dir>0?" ↓":" ↑":""}</button></th>`).join("")}</tr></thead>
+    <tbody>${l.map(ip=>`<tr><td><button class="txt" data-jump="${E(ip)}">${E(ip)}</button></td>${C.map(x=>`<td class="${cl(x)}">${cnt(x[2](S.res[ip]))}</td>`).join("")}</tr>`).join("")}</tbody></table>`}
 
 function draw(){
   $("empty").hidden=!!S.order.length;
@@ -111,7 +138,8 @@ function draw(){
     const r=S.res[ip],b=S.busy[ip]?.size||0;
     c.innerHTML=`<div class="pad"><div class="head"><h2>${E(ip)}</h2><span class="right"><button class="txt" data-copy="${E(ip)}">复制结果</button><button class="txt" data-again="${E(ip)}" ${b?"disabled":""}>重新查</button><button class="txt" data-del="${E(ip)}">删除</button></span>${r.who?`<span class="sm who">${E(r.who)}</span>`:""}</div>
       <div class="scores">${score("家宽分",r.score.home)}${score("纯净分",r.score.pure)}</div>
-      <p class="con">${b?`<span class="spin"></span>正在查，还剩 ${b} 个源`:E(r.conclusion)}</p></div>${r.sources.map(x=>row(r,x)).join("")}`}
+      <p class="con">${b?`<span class="spin"></span>正在查，还剩 ${b} 个源`:E(r.conclusion)}</p></div>${uses(r)}${r.sources.map(x=>row(r,x)).join("")}`}
+  summary();
   const left=S.order.map(ip=>[ip,S.res[ip].sources.filter(x=>x.how=="paste"&&!x.at)]).filter(x=>x[1].length),t=$("todo"),n=left.reduce((a,x)=>a+x[1].length,0);
   t.hidden=!n;if(n)t.innerHTML=`<div class="head"><b>还差 ${n} 页，要你在浏览器里打开</b><span class="right"><button class="pri" id="bPaste">粘贴</button></span></div>
     <p class="sm" style="margin:2px 0 8px">点开网站，等结果出来，Ctrl+A 全选、Ctrl+C 复制，回到这里按 Ctrl+V。</p>`+
@@ -143,13 +171,16 @@ $("ips").addEventListener("paste",e=>{const t=e.clipboardData.getData("text/plai
 $("pasteOk").onclick=()=>{const t=$("pasteBox").value;$("dPaste").close();$("pasteBox").value="";take(t)};
 
 document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+  if(d.go||d.jump){const c=document.querySelector(`.res[data-ip="${d.ip||d.jump}"]`),x=d.go?c.querySelector(`[data-key="${d.go}"]`):c;x.scrollIntoView({block:d.go?"center":"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});if(d.go){x.classList.add("hit");setTimeout(()=>x.classList.remove("hit"),1600);x.querySelector("a").focus({preventScroll:true})}return}
+  if("sort" in d){S.sort=!d.sort?["",1]:S.sort[0]!=d.sort?[d.sort,1]:S.sort[1]>0?[d.sort,-1]:["",1];summary();return document.querySelector(`[data-sort="${d.sort}"]`).focus()}
+  if("use" in d){S.use=d.use;try{d.use?localStorage.use=d.use:localStorage.removeItem("use")}catch{}draw();return document.querySelector(`button[data-use="${d.use}"][data-ip="${d.ip}"]`)?.focus({preventScroll:true})}
   if("close" in d)return t.closest("dialog").close();if("set" in d)return $("bSet").click();
   if(t.id=="bPaste"){try{take(await navigator.clipboard.readText())}catch{$("dPaste").showModal();$("pasteBox").focus()}return}
   if(d.retry)return check(d.ip,[d.retry]);
   if(d.again)return check(d.again,S.auto);
   if(d.open){try{const r=await api("start",{text:d.open});r.ips.forEach(x=>{S.res[x.ip]=x;S.order=[x.ip]});$("ips").value=d.open;say("");draw()}catch(x){say(x.message,"err")}return}
   if(d.del){if(!confirm(`删掉 ${d.del} 在这台电脑上的结果？删了要重新查。`))return;try{S.saved=(await api("remove",{ip:d.del})).saved;S.order=S.order.filter(x=>x!=d.del);delete S.res[d.del];draw();say(`已删掉 ${d.del} 的结果`,"good")}catch(x){say(x.message,"err")}return}
-  if(d.copy){const r=S.res[d.copy],s=r.score,l=[`${r.ip}  ${r.who}`,`家宽 ${s.home.ok}/${s.home.total}，纯净 ${s.pure.ok}/${s.pure.total}`,r.conclusion,...r.sources.map(x=>`${x.name}：${["home","pure"].filter(k=>x[k]).map(k=>(k=="home"?"家宽":"纯净")+W[x[k].status]).join("，")}${[...new Set(["home","pure"].flatMap(k=>x[k]?x[k].reasons:[]))].map(z=>"；"+z).join("")}`)];
+  if(d.copy){const r=S.res[d.copy],s=r.score,l=[`${r.ip}  ${r.who}`,`家宽 ${s.home.ok}/${s.home.total}，纯净 ${s.pure.ok}/${s.pure.total}`,r.conclusion,...r.sources.map(x=>`${x.name}：${["home","pure"].filter(k=>x[k]).map(k=>(k=="home"?"家宽":"纯净")+W[x[k].status]).join("，")}${[...new Set(["home","pure"].flatMap(k=>x[k]?x[k].reasons:[]))].map(z=>"；"+z).join("")}`),"适合什么（推断，不影响分数）",...(cur(r)?[cur(r)]:r.uses).map(u=>`${u.name}：${u.verdict}。${u.text}`)];
     try{await navigator.clipboard.writeText(l.join("\n"));t.textContent="已复制"}catch{t.textContent="没复制成"}setTimeout(()=>t.textContent="复制结果",1500)}});
 
 const keyMsg=()=>{$("keyState").textContent=S.keyEnv?"现在用的是环境变量里的密钥":S.key?"已填密钥":"还没填密钥";$("key").placeholder=S.key?"已保存，填新的会替换":"把密钥粘贴到这里"};
@@ -159,7 +190,7 @@ $("fKey").onsubmit=async e=>{e.preventDefault();const v=$("key").value.trim();if
 const theme=v=>{v?document.documentElement.dataset.theme=v:delete document.documentElement.dataset.theme;try{v?localStorage.theme=v:localStorage.removeItem("theme")}catch{}
   for(const b of $("theme").children)b.setAttribute("aria-pressed",b.dataset.v==(v||"")),b.classList.toggle("pri",b.dataset.v==(v||""))};
 $("theme").onclick=e=>{if(e.target.dataset.v!=null)theme(e.target.dataset.v)};
-$("reset").onclick=async()=>{if(!confirm("恢复默认会清掉密钥，外观改回跟随系统。查过的结果不动。继续？"))return;theme("");try{S.key=(await api("key",{key:""})).key;keyMsg()}catch(x){$("keyState").textContent=x.message}};
-let th="";try{th=localStorage.theme||""}catch{}theme(th);
+$("reset").onclick=async()=>{if(!confirm("恢复默认会清掉密钥，外观改回跟随系统，用途改回全部。查过的结果不动。继续？"))return;theme("");S.use="";try{localStorage.removeItem("use")}catch{}draw();try{S.key=(await api("key",{key:""})).key;keyMsg()}catch(x){$("keyState").textContent=x.message}};
+let th="";try{th=localStorage.theme||"";S.use=localStorage.use||""}catch{}theme(th);
 api("state").then(d=>{S.auto=d.auto;S.key=d.key;S.keyEnv=d.key_env;S.saved=d.saved;$("ver").textContent="v"+d.version;draw()},e=>say(e.message,"err"));$("ips").focus();
 </script></body></html>

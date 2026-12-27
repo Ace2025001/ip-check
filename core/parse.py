@@ -295,6 +295,7 @@ def ipok(raw):
     signals = [str(x).lower() for x in v.get("signals") or []]
     return (v.get("geo") or {}).get("ip"), {
         "risk": float(v["risk"]), "type": str(v.get("ipType") or "").lower(), "signals": signals,
+        "shared": (v.get("sharedUsers") or {}).get("range"),
         "proxy": any("proxy" in x for x in signals), "vpn": any("vpn" in x for x in signals)}
 
 
