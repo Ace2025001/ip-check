@@ -1,14 +1,29 @@
 # IP 多源检测
 
-填一个 IP，10 个检测站的结果放在一起，告诉你它像不像真家宽、干不干净，每个站为什么过、为什么不过。VPS、静态住宅、代理出口都能查。
+一份让 AI 照着做的检查说明：查一个 IP 像不像真家宽、干不干净，也能把一台 VPS 从头到尾检查一遍。
 
 > 非官方工具，和下面任何一家检测站都没有关系。只给自己偶尔查自己要用的 IP。不要做成对外的查询网站，不要批量扫 IP。
 
 ## 怎么用
 
-在 GitHub 上填 IP，约 1 分钟后结果自动回帖。手机、电脑都行，不用下载。
+把这份说明给你平时用的 AI：**[IP 和 VPS 检查说明](docs/IP和VPS检查说明.md)**，再说一句：
 
-**[打开“测 IP”表单](https://github.com/Ace2025001/ip-check/issues/new?template=test-ip.yml)**（只有仓库主人提交才会查，别人先看下一节）
+> 按这份说明查一下这个 IP：1.2.3.4
+
+> 按这份说明全面检查我这台 VPS
+
+- **查 IP：** 10 个检测站各看一次，给出两个分数、每个站为什么过或不过。
+- **查 VPS：** 再加配置、CPU、硬盘、回国线路、测速、AI 解锁。不改代理、端口和系统设置，但会临时装检测工具，跑之前先告诉你。
+
+要真人点的验证，AI 会让你来点。查不到的写“待查”。
+
+下面是可选的，不用也行。
+
+## 可选：在 GitHub 上填表单查 IP
+
+填 IP，约 1 分钟后结果自动回帖。自动查到 5 个源，其余要填密钥或自己复制来补。
+
+**[打开“测 IP”表单](https://github.com/Ace2025001/ip-check/issues/new?template=test-ip.yml)**（只有仓库主人提交才会查，别人看下一节）
 
 1. 填 IP，一行一个，一次最多 3 个，点提交（Create）。
 2. 先回“正在查”，查完换成结果：两个分数、一句结论、每个源过没过和原因、4 种用途合不合适。
@@ -23,7 +38,7 @@
 | ipapi.is、Scamalytics | 填了密钥就自动，不填就待查 |
 | ping0、IPPure、IPQS | 自己打开，复制来补 |
 
-## 放到自己账号里用
+## 可选：表单放到自己账号里用
 
 1. 点右上角 **Use this template** 或 **Fork**。没有第一个按钮，就用 GitHub 的[导入功能](https://github.com/new/import)，可以选成私有。
 2. 在你那份的 **Settings** 里打开 Issues，在 **Actions** 页启用工作流。
@@ -33,8 +48,6 @@
 
 - `IPAPI_IS_KEY`：[ipapi.is](https://ipapi.is/) 免费账号，每天 1000 次。
 - `SCAMALYTICS_USER`、`SCAMALYTICS_KEY`：[Scamalytics 接口](https://scamalytics.com/ip/api/pricing)免费档，每月 5000 次。它不给“网页代理”这一项，家宽这边最多显示待查，不会算过；想补齐就复制网页。
-
-**让 AI 查：** 把仓库给它，说一句“按 AGENTS.md 测一下这个 IP：1.2.3.4”。
 
 各站和 GitHub 的规定见[来源与条款](docs/来源与条款.md)。
 
@@ -69,7 +82,7 @@ GitHub 的结果里 4 种用途都会列出来。电脑版网页点一个用途�
 
 介绍和对应关系都在 `core/rules.py` 的 `USES`，改那里就行。
 
-## 电脑版（可选）
+## 可选：电脑版
 
 想在自己电脑上用，下载整个仓库，双击 `start.bat`（Windows）或 `start.command`（Mac），要有 Python 3.8 以上。
 
@@ -78,15 +91,6 @@ GitHub 的结果里 4 种用途都会列出来。电脑版网页点一个用途�
 - ip-api、Shodan、RIPEstat、IPOK 自动查，ipapi.is 在“设置”里填密钥后自动查。
 - 其余 5 个站点开，按 Ctrl+A、Ctrl+C，回到工具按 Ctrl+V。
 - 命令行：`python3 ipcheck.py 1.2.3.4`，多个 IP 用空格隔开。
-
-## 新买了 VPS
-
-填 IP 能看家宽和纯净。CPU、硬盘、网速、回国线路要登录到那台机器上测：
-
-1. 先跑一次 [NodeQuality](https://github.com/LloydAsp/NodeQuality) 看硬件和线路：`bash <(curl -sL https://run.NodeQuality.com)`。结果会传到网页上。
-2. 再跑 [Check.Place 的 IP 质量脚本](https://github.com/xykt/IPQuality) 看 ChatGPT、流媒体能不能用：`bash <(curl -sL https://IP.Check.Place) -p -n`。
-
-这些结果单独看，不算进两个分数。都是别人的脚本，正在给人用代理的机器避开高峰再跑。
 
 ## 你的数据
 
