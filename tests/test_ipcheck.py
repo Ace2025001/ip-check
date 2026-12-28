@@ -452,6 +452,7 @@ class Issue(unittest.TestCase):
     def test_limit(self):
         good, bad = issue.pick("1.1.1.1 8.8.8.8 9.9.9.9 8.8.4.4")
         self.assertEqual((len(good), len(bad)), (3, 1))
+        self.assertEqual(issue.pick("[8.8.8.8](https://ip.net.coffee/ip/8.8.8.8)")[0], ["8.8.8.8"])
 
     def test_unmark(self):
         self.assertEqual(issue.unmark("| [A](http://x) | B |\n| --- | --- |\n## C"), "A \n B".replace(" ", "") + "\nC")

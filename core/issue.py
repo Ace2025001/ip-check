@@ -159,7 +159,7 @@ def run(ips):
 
 
 def pick(text):
-    good, bad = report.split_ips(text, MAX_IPS)
+    good, bad = report.split_ips(unmark(text), MAX_IPS)      # 从网页复制的 IP 会带着链接
     if not good:
         raise NotReady("没有能查的 IP。" + "；".join(w for _, w in bad[:5]))
     return good, [w for _, w in bad[:10]]
